@@ -40,6 +40,14 @@ const written = readFileSync(target, "utf-8");
 if (written !== LINE) {
   throw new Error("entry.txt does not match the line exactly");
 }
+// Byte check as well as the string check: the line holds one em-dash
+// (3 UTF-8 bytes), so 91 code points are 93 bytes. If the dash were ever
+// re-encoded or a newline crept in, the byte count catches it where a
+// character count alone would not.
+const writtenBytes = Buffer.byteLength(written, "utf-8");
+if (writtenBytes !== Buffer.byteLength(LINE, "utf-8")) {
+  throw new Error(`entry.txt is ${writtenBytes} bytes, expected ${Buffer.byteLength(LINE, "utf-8")}`);
+}
 const writtenLength = [...written].length;
 if (writtenLength < 1 || writtenLength > 120) {
   throw new Error(`entry.txt is ${writtenLength} chars, outside the 1-120 gate`);
